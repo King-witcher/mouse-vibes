@@ -1,0 +1,109 @@
+#compdef mvibesctl mvibes
+#
+# Completes the commands, settings and values of mvibesctl in zsh.
+# The settings are repeated here: keep them in step with src/config.rs.
+
+# The program and the file as typed, for running it below. _arguments
+# changes words, and escapes the file name once more in opt_args.
+local program=$words[1]
+local -a file_option
+(( $words[(I)-f] )) && file_option=(-f $words[$words[(I)-f]+1])
+
+local curcontext=$curcontext state line
+local -A opt_args
+local -a choices in_file
+
+_arguments -C \
+    '(- *)'{-h,--help}'[print help]' \
+    '(- *)'{-V,--version}'[print the version]' \
+    '-f[use this configuration file]:file:_files' \
+    '1:command:->command' \
+    '*::argument:->argument' && return
+
+if [[ $state == command ]]; then
+	choices=(
+		'check:report the errors in the configuration file'
+		'get:print one setting, or all of them'
+		'set:change a setting'
+		'unset:remove a setting'
+		'edit:edit the configuration file, then check it'
+		'status:show the state of mvibesd'
+	)
+	_describe command choices
+	return
+fi
+
+# From here on words holds the command and what follows it. "get" and
+# "unset" only make sense for settings that are in the file, "set" for all.
+case $words[1] in
+get|unset)
+	# _call_program runs it through eval, which expands "~" in the file name.
+	in_file=(${(f)"$(_call_program settings \
+	    $program $file_option get 2>/dev/null)"})
+	if (( CURRENT == 2 )); then
+		choices=(${(u)in_file%% *})
+		_describe 'setting in the file' choices
+	elif (( CURRENT == 3 )) && [[ $words[2] == button ]]; then
+		# "button 4 key cmd+w" becomes "4:key cmd+w".
+		choices=(${${(M)in_file:#button *}#button })
+		choices=(${choices/ /:})
+		_describe 'button in the file' choices
+	else
+		_message 'no more arguments'
+	fi
+	;;
+set)
+	case $CURRENT:$words[2]:$words[4] in
+	2:*)
+		choices=(
+			'scroll-direction:which way the page moves'
+			'scroll-smooth:animate each notch'
+			'scroll-pixels:distance per notch'
+			'button:what a button does'
+		)
+		_describe setting choices
+		;;
+	3:scroll-direction:*)
+		choices=(
+			'natural:as on the trackpad'
+			'traditional:towards you moves down the page'
+		)
+		_describe direction choices
+		;;
+	3:scroll-smooth:*)
+		choices=(yes no)
+		_describe 'animate each notch' choices
+		;;
+	3:scroll-pixels:*)
+		_message 'pixels per notch, from 1 to 1000'
+		;;
+	3:button:*)
+		choices=(2:right 3:middle '4:side, usually back' '5:side, usually forward')
+		_describe 'button, up to 32' choices
+		;;
+	4:button:*)
+		choices=(
+			'back:go back'
+			'forward:go forward'
+			'key:press a keyboard shortcut'
+			'button:act as another button'
+			'none:do nothing'
+		)
+		_describe action choices
+		;;
+	5:button:key)
+		_message 'shortcut, such as cmd+shift+t'
+		;;
+	5:button:button)
+		choices=(1:left 2:right 3:middle '4:side, usually back' '5:side, usually forward')
+		_describe 'button, up to 32' choices
+		;;
+	*)
+		_message 'no more arguments'
+		;;
+	esac
+	;;
+*)
+	_message 'no more arguments'
+	;;
+esac

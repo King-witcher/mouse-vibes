@@ -352,3 +352,12 @@ after an upgrade the old daemon may still be running.
 values, and the error for an unknown setting points there. Why: the
 manual has it all, but nothing led to it, and names are easy to forget.
 Rejected: a command of its own, one more thing to remember.
+
+## 2026-12-30: Completion for zsh, in a file of its own
+
+zsh/_mvibesctl completes commands, settings and values; after `get` and
+`unset`, only the settings in the file. install.sh installs it, and the
+user adds its directory to fpath. Rejected: clap_complete, a dependency
+that would complete the commands but not the settings, which are free
+text to clap. The price is one more place to change with a new setting.
+Other shells when someone needs them.

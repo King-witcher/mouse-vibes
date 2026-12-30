@@ -121,6 +121,18 @@ and
 refuse to touch a file that has errors.
 If the file is a symbolic link, the file it points to is changed and
 the link stays.
+.Ss Completion
+In
+.Xr zsh 1 ,
+the Tab key completes commands, settings and values.
+.Pa install.sh
+installs the function for it; zsh finds it if this line is in
+.Pa ~/.zshrc ,
+before
+.Ql compinit
+runs:
+.Pp
+.Dl fpath=(~/.local/share/zsh/site-functions $fpath)
 .Sh ENVIRONMENT
 .Bl -tag -width VISUAL
 .It Ev VISUAL
@@ -140,6 +152,8 @@ is used.
 .Bl -tag -width Ds
 .It Pa ~/.config/mvibes/mvibes.conf
 The configuration file.
+.It Pa ~/.local/share/zsh/site-functions/_mvibesctl
+Completion for zsh.
 .El
 .Sh EXIT STATUS
 .Bl -tag -width Ds

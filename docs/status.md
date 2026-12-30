@@ -19,6 +19,7 @@ returns the mouse to normal at once.
     src/shortcuts.rs      mouse buttons used by macOS shortcuts
     src/sys.rs            macOS calls, all unsafe code
     man/                  what the programs do, in detail
+    zsh/_mvibesctl        completion for zsh; repeats the settings
     install.sh            build, sign, install, start through launchd
     uninstall.sh          undo that
     mvibesd.plist         the LaunchAgent, a template for install.sh

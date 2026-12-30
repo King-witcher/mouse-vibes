@@ -25,6 +25,7 @@ cd "$(dirname "$0")"
 
 bin=$HOME/.local/bin
 man=$HOME/.local/share/man
+zsh=$HOME/.local/share/zsh/site-functions
 conf=$HOME/.config/mvibes/mvibes.conf
 agent=$HOME/Library/LaunchAgents/mvibesd.plist
 domain=gui/$(id -u)
@@ -58,13 +59,14 @@ while pgrep -qxU "$(id -u)" mvibesd ||
 done
 
 mkdir -p "$bin" "$man/man1" "$man/man5" "$man/man8" \
-    "$(dirname "$conf")"
+    "$zsh" "$(dirname "$conf")"
 install -m 755 target/release/mvibesd target/release/mvibesctl "$bin"
 ln -sf mvibesctl "$bin/mvibes"
 install -m 644 man/mvibesctl.1 "$man/man1"
 ln -sf mvibesctl.1 "$man/man1/mvibes.1"
 install -m 644 man/mvibes.conf.5 "$man/man5"
 install -m 644 man/mvibesd.8 "$man/man8"
+install -m 644 zsh/_mvibesctl "$zsh"
 # A link to a file that does not exist yet is the user's, too.
 [ -e "$conf" ] || [ -L "$conf" ] || install -m 644 mvibes.conf.sample "$conf"
 
@@ -86,4 +88,15 @@ fi
 case :$PATH: in
 *:"$bin":*) ;;
 *)	echo "Add $bin to PATH to run mvibes without its full path." ;;
+esac
+
+# zsh looks there only if told to.
+case ${SHELL:-} in
+*/zsh)
+	if ! grep -qs .local/share/zsh/site-functions "${ZDOTDIR:-$HOME}/.zshrc"
+	then
+		echo "To complete mvibes commands with Tab, put this near the top" \
+		    "of your .zshrc:"
+		echo '    fpath=(~/.local/share/zsh/site-functions $fpath)'
+	fi ;;
 esac

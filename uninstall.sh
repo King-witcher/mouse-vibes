@@ -32,6 +32,7 @@ rm -f "$HOME/Library/LaunchAgents/mvibesd.plist" \
     "$HOME/.local/share/man/man1/mvibes.1" \
     "$HOME/.local/share/man/man5/mvibes.conf.5" \
     "$HOME/.local/share/man/man8/mvibesd.8" \
+    "$HOME/.local/share/zsh/site-functions/_mvibesctl" \
     "$HOME/Library/Application Support/mvibes/mvibesd.sock"
 rmdir "$HOME/Library/Application Support/mvibes" 2>/dev/null || true
 
@@ -43,6 +44,7 @@ elif [ -e "$HOME/.config/mvibes/mvibes.conf" ]; then
 fi
 
 # Scripts cannot, or should not, touch these.
-echo "Two things are left for you to remove, if you have them:"
+echo "Left for you to remove, if you have them:"
 echo "- mvibesd in System Settings, Privacy & Security, Accessibility"
 echo "- the \"mvibes\" certificate in Keychain Access"
+echo "- the line with .local/share/zsh/site-functions in your .zshrc"

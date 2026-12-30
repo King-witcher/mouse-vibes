@@ -13,8 +13,15 @@ while getopts c option; do
 		exit 2 ;;
 	esac
 done
+shift $((OPTIND - 1))
+if [ $# -gt 0 ]; then
+	echo "usage: uninstall.sh [-c]" >&2
+	exit 2
+fi
 
 launchctl bootout "gui/$(id -u)/mvibesd" 2>/dev/null || true
+# One started by hand is unknown to launchd.
+pkill -xU "$(id -u)" mvibesd || true
 
 rm -f "$HOME/Library/LaunchAgents/mvibesd.plist" \
     "$HOME/Library/Logs/mvibesd.log" \

@@ -15,6 +15,11 @@ while getopts m option; do
 		exit 2 ;;
 	esac
 done
+shift $((OPTIND - 1))
+if [ $# -gt 0 ]; then
+	echo "usage: install.sh [-m]" >&2
+	exit 2
+fi
 
 cd "$(dirname "$0")"
 
@@ -24,7 +29,8 @@ conf=$HOME/.config/mvibes/mvibes.conf
 agent=$HOME/Library/LaunchAgents/mvibesd.plist
 domain=gui/$(id -u)
 
-cargo build --release --locked
+# The user may have told cargo to build elsewhere; we install from here.
+cargo build --release --locked --target-dir target
 
 # macOS ties the Accessibility permission to the signature. Without a
 # certificate of our own, every build looks like a new program. Started
@@ -59,7 +65,8 @@ install -m 644 man/mvibesctl.1 "$man/man1"
 ln -sf mvibesctl.1 "$man/man1/mvibes.1"
 install -m 644 man/mvibes.conf.5 "$man/man5"
 install -m 644 man/mvibesd.8 "$man/man8"
-[ -e "$conf" ] || install -m 644 mvibes.conf.sample "$conf"
+# A link to a file that does not exist yet is the user's, too.
+[ -e "$conf" ] || [ -L "$conf" ] || install -m 644 mvibes.conf.sample "$conf"
 
 if [ $start = manual ]; then
 	# Left by an install without -m, it would start mvibesd at login.

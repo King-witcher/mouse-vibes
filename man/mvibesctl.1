@@ -41,7 +41,7 @@ that can just as well be changed with any editor.
 .Xr mvibesd 8
 notices the change in either case.
 .Pp
-The option is as follows:
+The options are as follows:
 .Bl -tag -width Ds
 .It Fl f Ar file
 Use
@@ -50,6 +50,12 @@ instead of
 .Pa ~/.config/mvibes/mvibes.conf .
 It goes before the command and does not affect
 .Xr mvibesd 8 .
+.It Fl h , Fl Fl help
+Print a short help, with a summary of the settings, and exit.
+.It Fl V , Fl Fl version
+Print the version of
+.Nm mvibesctl
+and exit.
 .El
 .Pp
 A
@@ -103,7 +109,7 @@ afterwards.
 .It Cm status
 Print whether
 .Xr mvibesd 8
-is running, whether it has the permission it needs and whether it is
+is running and in which version, whether it has the permission it needs and whether it is
 using the file as it is on disk.
 Also warn about each button in the file that macOS uses for a shortcut
 of its own, since both would act on it.

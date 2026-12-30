@@ -140,7 +140,7 @@ fn apply(config: &mut Config, setting: &str, value: &str) -> Result<(), String> 
         },
         _ => {
             let Some(number) = setting.strip_prefix("button ") else {
-                return Err(format!("unknown setting \"{setting}\""));
+                return Err(unknown_setting(setting));
             };
             let number = parse_button(number)?;
             if number == 1 {
@@ -150,6 +150,10 @@ fn apply(config: &mut Config, setting: &str, value: &str) -> Result<(), String> 
         }
     }
     Ok(())
+}
+
+pub fn unknown_setting(name: &str) -> String {
+    format!("unknown setting \"{name}\" (see \"mvibesctl set --help\")")
 }
 
 fn parse_button(word: &str) -> Result<u8, String> {

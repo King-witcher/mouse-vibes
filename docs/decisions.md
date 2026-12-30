@@ -339,3 +339,16 @@ Rejected: passing the event through, which cannot be animated, and a
 In the same commit, by semantic versioning: patch, minor or major as
 the change deserves. Before 1.0.0, a breaking change bumps the minor
 part. The rule is in CLAUDE.md.
+
+## 2026-12-29: The programs tell their version
+
+`--version` (or `-V`) in both, and the version of the running daemon in
+`mvibesctl status`. Why: the version changes with every change, and
+after an upgrade the old daemon may still be running.
+
+## 2026-12-29: The help summarises the settings
+
+`mvibesctl --help` and `set --help` end with the settings and their
+values, and the error for an unknown setting points there. Why: the
+manual has it all, but nothing led to it, and names are easy to forget.
+Rejected: a command of its own, one more thing to remember.

@@ -10,9 +10,20 @@ use std::process::{self, Command, ExitCode};
 use clap::{Parser, Subcommand};
 use mvibes::{config, edit, shortcuts, status};
 
+/// A reminder at the end of the help. The manual has the details.
+const SETTINGS: &str = "\
+Settings:
+  scroll-direction natural | traditional   which way the page moves
+  scroll-smooth yes | no                   animate each notch
+  scroll-pixels 1-1000                     distance per notch
+  button 2-32 action                       what a button does:
+      back, forward, key cmd+w, button 3, none
+
+Without a setting, macOS decides. More in \"man mvibes.conf\".";
+
 /// Control the mvibes mouse tool
 #[derive(Parser)]
-#[command(disable_help_subcommand = true)]
+#[command(name = "mvibesctl", version, disable_help_subcommand = true, after_help = SETTINGS)]
 struct Args {
     /// Configuration file, instead of ~/.config/mvibes/mvibes.conf
     #[arg(short, value_name = "file")]
@@ -31,6 +42,7 @@ enum Action {
         setting: Vec<String>,
     },
     /// Change a setting
+    #[command(after_help = SETTINGS)]
     Set {
         #[arg(value_names = ["setting", "value"], num_args = 2.., required = true)]
         words: Vec<String>,
@@ -226,7 +238,7 @@ fn setting_name(words: &[String]) -> Result<String, String> {
         return Ok(name);
     }
     let Some((setting, "")) = config::split_line(&name) else {
-        return Err(format!("unknown setting \"{name}\""));
+        return Err(config::unknown_setting(&name));
     };
     // Every button accepts "none", so an error is about the name.
     match config::parse(&format!("{setting} none")) {

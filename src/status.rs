@@ -23,7 +23,10 @@ pub struct Report {
 
 impl fmt::Display for Report {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        writeln!(f, "mvibesd: running, pid {}", process::id())?;
+        let pid = process::id();
+        // After an upgrade the old daemon may still be running.
+        let version = env!("CARGO_PKG_VERSION");
+        writeln!(f, "mvibesd: running, pid {pid}, version {version}")?;
         let permission = if self.permission {
             "granted"
         } else {

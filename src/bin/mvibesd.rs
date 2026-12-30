@@ -21,7 +21,7 @@ use mvibes::sys::{self, ButtonEvent, Events, Input, Tap, Verdict, Wheel};
 
 /// Apply the mvibes configuration to connected mice.
 #[derive(Parser)]
-#[command(override_usage = "mvibesd [-v] [-f file]")]
+#[command(name = "mvibesd", version, override_usage = "mvibesd [-v] [-f file]")]
 struct Args {
     /// Print each wheel and button event
     #[arg(short)]

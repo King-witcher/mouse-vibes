@@ -37,7 +37,13 @@ decided, follow the decision.
    write the manual test steps and say plainly what was not verified.
 5. Commit only when asked. Never add a co-author or any other line
    crediting an AI.
-6. Leave the project ready for another session. Before finishing,
+6. Bump the version in `Cargo.toml` with every change, in the same
+   commit, `Cargo.lock` included. Choose the part by what the change
+   means to the user: patch for a fix or anything that does not alter
+   how mvibes is used, minor for a new feature, major for a change that
+   breaks an existing config, command or output. Before 1.0.0, a
+   breaking change bumps the minor part.
+7. Leave the project ready for another session. Before finishing,
    update `docs/status.md`; it must make sense to someone who has not
    seen the chat.
 

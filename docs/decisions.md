@@ -333,3 +333,9 @@ their own size for a line, so the wheel became much slower than without
 mvibesd. 40 is what we believe Chrome uses; it is to be tuned by feel.
 Rejected: passing the event through, which cannot be animated, and a
 `scroll-acceleration` setting, which could contradict `scroll-pixels`.
+
+## 2026-12-29: Every change bumps the version
+
+In the same commit, by semantic versioning: patch, minor or major as
+the change deserves. Before 1.0.0, a breaking change bumps the minor
+part. The rule is in CLAUDE.md.

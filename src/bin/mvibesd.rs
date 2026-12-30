@@ -12,12 +12,13 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::thread;
 use std::time::Duration;
 
-use clap::Parser;
+use clap::{CommandFactory, Parser};
 use mvibes::buttons::Buttons;
 use mvibes::config::{self, Config};
 use mvibes::scroll;
 use mvibes::status::{self, Report};
 use mvibes::sys::{self, ButtonEvent, Events, Input, Tap, Verdict, Wheel};
+use mvibes::usage;
 
 /// Apply the mvibes configuration to connected mice.
 #[derive(Parser)]
@@ -33,7 +34,11 @@ struct Args {
 }
 
 fn main() -> ExitCode {
-    match run(Args::parse()) {
+    let args = match Args::try_parse() {
+        Ok(args) => args,
+        Err(error) => return usage::report(&error, "mvibesd", &mut Args::command()),
+    };
+    match run(args) {
         Ok(()) => ExitCode::SUCCESS,
         Err(message) => {
             eprintln!("mvibesd: {message}");

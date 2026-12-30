@@ -7,8 +7,8 @@ use std::io::{self, ErrorKind, Write};
 use std::path::{Path, PathBuf};
 use std::process::{self, Command, ExitCode};
 
-use clap::{Parser, Subcommand};
-use mvibes::{config, edit, shortcuts, status};
+use clap::{CommandFactory, Parser, Subcommand};
+use mvibes::{config, edit, shortcuts, status, usage};
 
 /// A reminder at the end of the help. The manual has the details.
 const SETTINGS: &str = "\
@@ -59,7 +59,10 @@ enum Action {
 }
 
 fn main() -> ExitCode {
-    let args = Args::parse();
+    let args = match Args::try_parse() {
+        Ok(args) => args,
+        Err(error) => return usage::report(&error, &program_name(), &mut Args::command()),
+    };
     let Some(path) = args.file.or_else(config::default_path) else {
         complain("no home directory");
         return ExitCode::FAILURE;
@@ -200,12 +203,17 @@ fn show_status(path: &Path) -> Result<ExitCode, String> {
 
 // Helpers.
 
-/// Print an error the Unix way, under the name we were called by.
+/// Print an error the Unix way.
 fn complain(message: &str) {
+    eprintln!("{}: {message}", program_name());
+}
+
+/// The name we were called by: mvibesctl or mvibes.
+fn program_name() -> String {
     let name = env::args_os().next().map(PathBuf::from);
     let name = name.as_deref().and_then(Path::file_name);
     let name = name.unwrap_or("mvibesctl".as_ref());
-    eprintln!("{}: {message}", name.display());
+    name.display().to_string()
 }
 
 /// Print every error in the text. Returns whether there was any.

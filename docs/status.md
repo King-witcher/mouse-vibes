@@ -16,6 +16,7 @@ returns the mouse to normal at once.
     src/scroll.rs         scroll distance and animation
     src/buttons.rs        button actions, table of apps for back/forward
     src/status.rs         status socket, both ends
+    src/usage.rs          messages about bad usage
     src/shortcuts.rs      mouse buttons used by macOS shortcuts
     src/sys.rs            macOS calls, all unsafe code
     man/                  what the programs do, in detail
@@ -74,5 +75,3 @@ started from.
 - If macOS switches the tap off for being slow, or the permission is
   withdrawn, while a remapped button is held, the button it stands for
   stays down until it is pressed again.
-- Bad usage is reported in clap's words (`error: ...`), not as
-  `progname: message`.

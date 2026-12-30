@@ -361,3 +361,11 @@ user adds its directory to fpath. Rejected: clap_complete, a dependency
 that would complete the commands but not the settings, which are free
 text to clap. The price is one more place to change with a new setting.
 Other shells when someone needs them.
+
+## 2026-12-30: Bad usage is reported as "progname: message"
+
+And then a `usage:` line, as CLAUDE.md asks, instead of clap's own
+layout; its tips are dropped. We take the text of clap apart, because
+building every message from the parts of its error would be much longer.
+A test notices if an update changes the layout. mvibesctl without a
+command still prints the whole help, which lists the commands.

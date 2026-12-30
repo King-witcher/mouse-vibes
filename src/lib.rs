@@ -7,3 +7,4 @@ pub mod scroll;
 pub mod shortcuts;
 pub mod status;
 pub mod sys;
+pub mod usage;

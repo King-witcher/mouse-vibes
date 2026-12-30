@@ -29,12 +29,16 @@ const MAGIC: i64 = 0x6d76_6962_6573; // "mvibes"
 /// around: "natural scrolling" is on in System Settings.
 const SCROLL_INVERTED: CGEventField = CGEventField(137);
 
+/// NX_SUBTYPE_MOUSE_TOUCH in IOLLEvent.h: a click made on a trackpad.
+const SUBTYPE_TOUCH: i64 = 3;
+
 const SIGINT: c_int = 2;
 const SIGTERM: c_int = 15;
 
 // Values of UCKeyTranslate, from UnicodeUtilities.h and Events.h.
 const KEY_ACTION_DISPLAY: u16 = 3;
 const NO_DEAD_KEYS: u32 = 1;
+const CMD: u32 = 0x01;
 const SHIFT: u32 = 0x02;
 const OPTION: u32 = 0x08;
 
@@ -299,8 +303,11 @@ fn read_wheel(event: &CGEvent) -> Option<Wheel> {
     })
 }
 
+// None as in read_wheel. A two-finger click looks like button 2.
 fn read_button(event: &CGEvent, down: bool) -> Option<ButtonEvent<'_>> {
-    if field(event, CGEventField::EventSourceUserData) == MAGIC {
+    if field(event, CGEventField::EventSourceUserData) == MAGIC
+        || field(event, CGEventField::MouseEventSubtype) == SUBTYPE_TOUCH
+    {
         return None;
     }
     let number = field(event, CGEventField::MouseEventButtonNumber) + 1;
@@ -333,17 +340,7 @@ pub fn post_scroll(pixels: i32) -> bool {
 /// Repeat a button event as if it came from button `number`. False if
 /// macOS cannot create the event.
 pub fn post_button(original: &ButtonEvent, number: u8) -> bool {
-    let kind = match (number, original.down) {
-        (1, true) => CGEventType::LeftMouseDown,
-        (1, false) => CGEventType::LeftMouseUp,
-        (2, true) => CGEventType::RightMouseDown,
-        (2, false) => CGEventType::RightMouseUp,
-        (_, true) => CGEventType::OtherMouseDown,
-        (_, false) => CGEventType::OtherMouseUp,
-    };
-    let location = CGEvent::location(Some(original.event));
-    let button = CGMouseButton(u32::from(number) - 1);
-    let Some(event) = CGEvent::new_mouse_event(None, kind, location, button) else {
+    let Some(event) = new_button_event(original.event, number, original.down) else {
         return false;
     };
     CGEvent::set_flags(Some(&event), CGEvent::flags(Some(original.event)));
@@ -354,6 +351,32 @@ pub fn post_button(original: &ButtonEvent, number: u8) -> bool {
     );
     post(&event);
     true
+}
+
+/// Release button `number` where the pointer is now.
+pub fn release_button(number: u8) {
+    // An event made from nothing has the current position.
+    let Some(here) = CGEvent::new(None) else {
+        return;
+    };
+    if let Some(event) = new_button_event(&here, number, false) {
+        post(&event);
+    }
+}
+
+// An event of button `number` in the same place as another event.
+fn new_button_event(place: &CGEvent, number: u8, down: bool) -> Option<CFRetained<CGEvent>> {
+    let kind = match (number, down) {
+        (1, true) => CGEventType::LeftMouseDown,
+        (1, false) => CGEventType::LeftMouseUp,
+        (2, true) => CGEventType::RightMouseDown,
+        (2, false) => CGEventType::RightMouseUp,
+        (_, true) => CGEventType::OtherMouseDown,
+        (_, false) => CGEventType::OtherMouseUp,
+    };
+    let location = CGEvent::location(Some(place));
+    let button = CGMouseButton(u32::from(number) - 1);
+    CGEvent::new_mouse_event(None, kind, location, button)
 }
 
 /// Press and release the key `code` with the modifiers of the shortcut;
@@ -400,9 +423,9 @@ pub struct LayoutKey {
     pub option: bool,
 }
 
-/// Find the key that types `c` in the current keyboard layout. Only works
-/// on the main thread.
-pub fn find_key(c: char) -> Option<LayoutKey> {
+/// Find the key that types `c` in the current keyboard layout, for a
+/// shortcut with or without cmd. Only works on the main thread.
+pub fn find_key(c: char, cmd: bool) -> Option<LayoutKey> {
     // The input source functions may only be called there.
     MainThreadMarker::new()?;
     // SAFETY: we are on the main thread. The name says "Copy", so the
@@ -412,7 +435,11 @@ pub fn find_key(c: char) -> Option<LayoutKey> {
     // long as the source.
     let data =
         unsafe { TISGetInputSourceProperty(&source, kTISPropertyUnicodeKeyLayoutData).as_ref()? };
-    for modifiers in [0, SHIFT, OPTION, SHIFT | OPTION] {
+    // Some layouts change while cmd is held: Russian then types Latin
+    // letters. Only the plain key is looked up that way, because with cmd
+    // most layouts ignore shift, and "+" would not be found.
+    let first = if cmd { CMD } else { 0 };
+    for modifiers in [first, 0, SHIFT, OPTION, SHIFT | OPTION] {
         for code in 0..128 {
             if !is_keypad(code) && types(data, code, modifiers, c) {
                 return Some(LayoutKey {

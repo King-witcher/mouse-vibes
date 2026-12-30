@@ -91,10 +91,12 @@ pub fn query() -> Result<Option<String>, String> {
         }
         Err(e) => return Err(format!("cannot reach mvibesd: {e}")),
     };
+    // macOS refuses this once the daemon has answered and hung up. Then
+    // there is nothing left to wait for.
+    let _ = stream.set_read_timeout(Some(Duration::from_secs(2)));
     let mut text = String::new();
     stream
-        .set_read_timeout(Some(Duration::from_secs(2)))
-        .and_then(|()| stream.read_to_string(&mut text))
+        .read_to_string(&mut text)
         .map_err(|e| format!("no answer from mvibesd: {e}"))?;
     Ok(Some(text))
 }

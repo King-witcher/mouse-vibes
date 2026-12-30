@@ -3,13 +3,14 @@
 use std::cell::RefCell;
 use std::fs;
 use std::io::{self, ErrorKind, Write};
+use std::os::unix::fs::MetadataExt;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 use std::rc::Rc;
 use std::sync::mpsc::{self, Receiver, Sender};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::thread;
-use std::time::{Duration, SystemTime};
+use std::time::Duration;
 
 use clap::Parser;
 use mvibes::buttons::Buttons;
@@ -72,7 +73,7 @@ fn run(args: Args) -> Result<(), String> {
 
     while !sys::terminated() {
         // Taken before reading: a write that comes later changes it again.
-        let change = last_modified(&path);
+        let change = last_change_of(&path);
         if last_change.as_ref() != Some(&change) {
             let errors = match load(&path, &change) {
                 Ok(config) => {
@@ -91,6 +92,8 @@ fn run(args: Args) -> Result<(), String> {
         lock(&report).permission = working;
         sys::run_loop(Duration::from_secs(1));
     }
+    drop(tap);
+    mouse.borrow_mut().buttons.release();
     Ok(())
 }
 
@@ -111,19 +114,20 @@ fn send_log(log: &Sender<String>, line: String) {
     let _ = log.send(line);
 }
 
-/// When the file last changed; None if there is no file.
-type Change = Result<Option<SystemTime>, String>;
+/// When the file last changed, in seconds and nanoseconds; None if there
+/// is no file. This is the ctime: the mtime stays the same when chmod makes
+/// an unreadable file readable.
+type Change = Result<Option<(i64, i64)>, String>;
 
-fn last_modified(path: &Path) -> Change {
-    let context = |e| format!("{}: {e}", path.display());
+fn last_change_of(path: &Path) -> Change {
     match fs::metadata(path) {
         // Reading a pipe or a terminal could block forever.
         Ok(metadata) if !metadata.is_file() => {
             Err(format!("{}: not a regular file", path.display()))
         }
-        Ok(metadata) => metadata.modified().map(Some).map_err(context),
+        Ok(metadata) => Ok(Some((metadata.ctime(), metadata.ctime_nsec()))),
         Err(e) if e.kind() == ErrorKind::NotFound => Ok(None),
-        Err(e) => Err(context(e)),
+        Err(e) => Err(format!("{}: {e}", path.display())),
     }
 }
 

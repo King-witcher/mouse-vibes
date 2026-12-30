@@ -41,6 +41,18 @@ started from.
    `scroll-smooth yes`, and turn the wheel slowly and fast in Chrome,
    Safari and Finder. Compare with mvibesd stopped. If it feels wrong,
    tune `LINE` in src/scroll.rs.
+6. A two-finger click on the trackpad is told apart by the event's
+   subtype, 3 according to Apple's headers. With `mvibesd -v`, it must
+   print nothing, and the right button of the mouse `button 2 down` and
+   `up`. If the click is printed, `button 2` still changes the trackpad:
+   identify the sender through event field 87 instead.
+7. Stopping while a remapped button is held: `button 4 button 3`, hold
+   button 4, `pkill mvibesd`, release. Then a middle click must work at
+   the first try. `button 4 button 1` must not leave a drag behind.
+8. A key held right after turning the wheel: in Chrome, turn it with
+   `scroll-smooth yes` and press cmd at once. If the page zooms, the rest
+   of the animation takes on the modifier; clear the flags in
+   `post_scroll`.
 
 ## Next
 
@@ -58,5 +70,8 @@ started from.
 ## Known limits
 
 - A button remapped to another button clicks but does not drag.
+- If macOS switches the tap off for being slow, or the permission is
+  withdrawn, while a remapped button is held, the button it stands for
+  stays down until it is pressed again.
 - Bad usage is reported in clap's words (`error: ...`), not as
   `progname: message`.

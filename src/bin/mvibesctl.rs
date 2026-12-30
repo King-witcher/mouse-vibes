@@ -147,14 +147,16 @@ fn unset(path: &Path, words: &[String]) -> Result<ExitCode, String> {
 // once and would find the copy gone. Saving a mistake does no harm, as
 // mvibesd then keeps the last valid config.
 fn edit_file(path: &Path) -> Result<ExitCode, String> {
-    if read(path)?.is_none() {
+    // Not read(): a file that is not valid text can still be edited.
+    if fs::metadata(path).is_err_and(|e| e.kind() == ErrorKind::NotFound) {
         write(path, config::SAMPLE)?;
     }
     loop {
         run_editor(path)?;
-        let text = fs::read_to_string(path).map_err(|e| file_error(path, &e))?;
-        if !complain_if_invalid(path, &text) {
-            return Ok(ExitCode::SUCCESS);
+        match check(path) {
+            Ok(ExitCode::SUCCESS) => return Ok(ExitCode::SUCCESS),
+            Ok(_) => {}
+            Err(message) => complain(&message),
         }
         if !ask_again()? {
             return Ok(ExitCode::FAILURE);
@@ -246,7 +248,7 @@ fn read(path: &Path) -> Result<Option<String>, String> {
 fn write(path: &Path, text: &str) -> Result<(), String> {
     // Renaming over a symlink would replace the link, so find the file it
     // leads to. canonicalize() cannot: that file may not exist yet. A loop
-    // of links does not get here, since reading the file has failed.
+    // of links does not get here, since looking at the file has failed.
     let mut target = path.to_path_buf();
     while let Ok(link) = fs::read_link(&target) {
         target.pop();

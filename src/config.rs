@@ -202,7 +202,7 @@ fn parse_shortcut(text: &str) -> Result<Shortcut, String> {
 
     let mut chars = name.chars();
     shortcut.key = match (chars.next(), chars.next()) {
-        (Some(c), None) => Key::Char(c.to_ascii_lowercase()),
+        (Some(c), None) => Key::Char(c.to_lowercase().next().unwrap_or(c)),
         _ => Key::Code(key_code(name).ok_or(format!("unknown key \"{name}\""))?),
     };
     Ok(shortcut)
@@ -317,6 +317,8 @@ mod tests {
         assert_eq!(key("button 4 key +").key, Key::Char('+'));
         assert_eq!(key("button 4 key cmd+# # comment").key, Key::Char('#'));
         assert_eq!(key("button 4 key ctrl+up").key, Key::Code(126));
+        // A capital would add shift to the shortcut.
+        assert_eq!(key("button 4 key cmd+Ç").key, Key::Char('ç'));
         for bad in ["key", "key cmd+", "key cmd", "key hyper+a", "key cmd+upp"] {
             assert!(parse(&format!("button 4 {bad}")).is_err(), "{bad}");
         }

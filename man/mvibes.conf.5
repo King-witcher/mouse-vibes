@@ -49,13 +49,16 @@ If left out, macOS decides the distance, which grows with the speed of
 the wheel (scroll acceleration).
 It counts in lines; if
 .Cm scroll-direction
-or
+is set or
 .Cm scroll-smooth
-is set, a line is 40 pixels in every application, and otherwise each
+is
+.Cm yes ,
+a line is 40 pixels in every application, and otherwise each
 application decides.
 .El
 .Pp
 Scrolling on a trackpad is never changed.
+Neither is scrolling sideways with a wheel that tilts.
 Neither is scrolling with the command, shift, control or option key
 held, which macOS and applications use for other things, such as
 horizontal scrolling and zoom.

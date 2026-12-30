@@ -35,6 +35,17 @@ impl Buttons {
         self.held.clear();
     }
 
+    /// Let go of the buttons we pressed. For when we stop: the user's own
+    /// release would be of another button and leave ours down.
+    pub fn release(&mut self) {
+        for press in self.held.values() {
+            if let Press::Button(number) = press {
+                sys::release_button(*number);
+            }
+        }
+        self.forget();
+    }
+
     /// Err means that the action failed; the event must pass through.
     pub fn handle(
         &mut self,
@@ -104,7 +115,7 @@ fn send(mut shortcut: Shortcut) -> Result<(), String> {
     let code = match shortcut.key {
         Key::Code(code) => code,
         Key::Char(c) => {
-            let key = sys::find_key(c)
+            let key = sys::find_key(c, shortcut.cmd)
                 .ok_or_else(|| format!("no key types \"{c}\" in the current keyboard layout"))?;
             shortcut.shift |= key.shift;
             shortcut.option |= key.option;

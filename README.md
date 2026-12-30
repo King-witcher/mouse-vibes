@@ -2,7 +2,7 @@
 
 Mouse settings for macOS that macOS does not have: scroll direction
 apart from the trackpad, smooth scrolling, a fixed distance per wheel
-notch, and buttons that go back and forward in every application.
+notch, and buttons that go back and forward in Safari and Finder too.
 
 `mvibesd` applies a plain text file to every mouse; `mvibesctl` helps
 to edit that file. The trackpad is never touched.

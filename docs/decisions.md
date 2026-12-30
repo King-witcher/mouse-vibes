@@ -260,3 +260,42 @@ without practical gain.
 ## 2026-12-29: No AI attribution in commits
 
 Commit messages carry no co-author or generated-by lines.
+
+## 2026-12-29: What each scroll setting means alone
+
+- `scroll-pixels N`: every notch scrolls N pixels, with no system
+  acceleration. Left out, macOS decides the distance.
+- `scroll-smooth yes`: that distance is animated instead of jumping.
+- `scroll-direction`: left out, the direction is not changed.
+
+So an empty file changes nothing. The 100 px default is in the sample
+config, not in the code. Why: a setting that is absent must never have
+an effect the user cannot see in the file.
+
+## 2026-12-29: Scrolling with a modifier held is left to macOS
+
+Wheel events with cmd, shift, ctrl or option held pass through
+untouched. Why: macOS and applications give them other meanings
+(horizontal scroll, zoom), and replaced events might break those.
+
+## 2026-12-29: The daemon polls its config file
+
+mvibesd looks at the file's modification time once a second. Why: it
+is a few lines and handles editors that replace the file, a file that
+appears later and symlinks, each of which needs care with kqueue.
+
+## 2026-12-29: Dependencies clap and objc2
+
+clap 4 (argument parsing) and the objc2 family 0.6/0.3 (Apple
+framework bindings), with only the features we use. Both are widely
+used and maintained by known people. They bring 17 crates in total, 10
+of them from clap.
+
+## 2026-12-29: mvibesctl edit opens the file itself
+
+Not a temporary copy as visudo does. Why: "code" and other editors with
+a window return at once, so the copy was deleted before it was opened
+and the user saw an empty file. A copy protects little here: mvibesd
+keeps the last valid config when the file has errors. The price is
+that a mistake can be saved, and that `edit` creates the file from the
+sample even if the user then changes nothing.

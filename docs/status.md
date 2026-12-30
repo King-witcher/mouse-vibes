@@ -1,13 +1,48 @@
 # Status
 
-The technical spike is finished; its results are in `decisions.md`.
-The two programs are still empty.
+Both programs are written and work on macOS 27.2 with a Logitech G703,
+started by hand from a terminal. The user has checked: the feel of the
+wheel with the sample config; trackpad and modifier + scroll unchanged;
+back and forward in Safari, Finder and Chrome; changing the config
+while mvibesd runs; and withdrawing the permission while it runs, which
+returns the mouse to normal at once.
+
+## Where things are
+
+    src/bin/mvibesctl.rs  the commands
+    src/bin/mvibesd.rs    main loop, config reload, permission, event tap
+    src/config.rs         file format and parser
+    src/edit.rs           changing the file without losing its layout
+    src/scroll.rs         scroll distance and animation
+    src/buttons.rs        button actions, table of apps for back/forward
+    src/status.rs         status socket, both ends
+    src/shortcuts.rs      mouse buttons used by macOS shortcuts
+    src/sys.rs            macOS calls, all unsafe code
+    man/                  what the programs do, in detail
+
+## Not tested yet
+
+Keep a trackpad at hand, and `pkill mvibesd` ready in a terminal. The
+grant for Accessibility belongs to the application that mvibesd is
+started from.
+
+1. `scroll-direction traditional`, and natural scrolling switched off
+   in System Settings.
+2. `key ctrl+up`, `button 4 button 3`, `none`, a remapped button 2,
+   and a double click with a button remapped to 1.
+3. Sleep and wake; unplugging the receiver.
+4. A Razer mouse; a wheel that spins freely (Logitech MX).
 
 ## Next
 
-1. Config file: parse and validate, `mvibesctl check`.
-2. `mvibesd`: scrolling.
-3. `mvibesd`: buttons, with the built-in app table.
-4. `mvibesctl` get, set, unset and edit.
-5. Status over a Unix socket, `mvibesctl status`.
-6. launchd, local signing (done by the user) and Homebrew.
+1. launchd: start at login, and signing with a local certificate so
+   that the permission survives a rebuild. The user does the signing;
+   the agent only explains.
+2. A Homebrew formula with a `service` block, in the user's own tap.
+3. The SwiftUI application.
+
+## Known limits
+
+- A button remapped to another button clicks but does not drag.
+- Bad usage is reported in clap's words (`error: ...`), not as
+  `progname: message`.

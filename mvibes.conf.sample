@@ -1,0 +1,33 @@
+# mvibes.conf - mouse settings, read by mvibesd(8).
+#
+# The settings apply to every mouse; the trackpad is never touched.
+# A setting left out keeps the macOS behaviour. A line that starts with
+# "#" and a setting is an example: remove the "#" to use it. The manual
+# is mvibes.conf(5).
+
+# Which way the page moves: natural, as on the trackpad, or traditional.
+scroll-direction  natural
+
+# Animate each notch of the wheel instead of jumping: yes or no.
+scroll-smooth  yes
+
+# Pixels per notch, from 1 to 1000. Left out, macOS decides, and turning
+# the wheel faster scrolls further.
+scroll-pixels  100
+
+# Buttons are 2 (right), 3 (middle), 4 and 5 (side). Button 1 (left)
+# cannot be changed. What a button can do:
+#
+#   back, forward    works in Safari and Finder too
+#   key shortcut     such as cmd+shift+t
+#   button number    act as another button
+#   none             nothing
+#
+# A shortcut is any of cmd, shift, ctrl and option, and then a character
+# or one of: return tab space delete escape home end pageup pagedown
+# left right up down f1 to f12.
+button 4  back
+button 5  forward
+#button 3  key ctrl+up    # Mission Control
+#button 3  key cmd+w      # close the tab
+#button 3  none

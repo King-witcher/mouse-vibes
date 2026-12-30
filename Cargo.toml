@@ -6,10 +6,19 @@ license = "BSD-2-Clause"
 description = "Mouse configuration for macOS"
 publish = false
 
-[[bin]]
-name = "mvibesctl"
-path = "src/bin/mvibesctl.rs"
+[dependencies]
+clap = { version = "4", default-features = false, features = ["std", "derive", "help", "usage", "error-context"] }
+objc2 = { version = "0.6", default-features = false, features = ["std"] }
+objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "NSWorkspace", "NSRunningApplication"] }
+objc2-core-foundation = { version = "0.3", default-features = false, features = ["std", "CFMachPort", "CFRunLoop", "CFData", "CFDate", "CFDictionary", "CFNumber", "CFString"] }
+objc2-core-graphics = { version = "0.3", default-features = false, features = ["std", "CGEvent", "CGEventTypes", "CGRemoteOperation"] }
+objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSArray", "NSDictionary", "NSString", "NSUserDefaults", "NSValue"] }
 
-[[bin]]
-name = "mvibesd"
-path = "src/bin/mvibesd.rs"
+# A panic must end mvibesd at once. The event tap goes away with the
+# process and the mouse returns to normal; a half-dead daemon would keep
+# swallowing events.
+[profile.dev]
+panic = "abort"
+
+[profile.release]
+panic = "abort"

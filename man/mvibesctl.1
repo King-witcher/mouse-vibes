@@ -1,0 +1,174 @@
+.Dd December 29, 2026
+.Dt MVIBESCTL 1
+.Os
+.Sh NAME
+.Nm mvibesctl ,
+.Nm mvibes
+.Nd control the mvibes mouse tool
+.Sh SYNOPSIS
+.Nm mvibesctl
+.Op Fl f Ar file
+.Cm check
+.Nm mvibesctl
+.Op Fl f Ar file
+.Cm get
+.Op Ar setting
+.Nm mvibesctl
+.Op Fl f Ar file
+.Cm set
+.Ar setting value
+.Nm mvibesctl
+.Op Fl f Ar file
+.Cm unset
+.Ar setting
+.Nm mvibesctl
+.Op Fl f Ar file
+.Cm edit
+.Nm mvibesctl
+.Op Fl f Ar file
+.Cm status
+.Sh DESCRIPTION
+.Nm mvibesctl
+reads and changes the configuration of
+.Xr mvibesd 8 ,
+the program that applies it to the mouse.
+.Nm mvibes
+is a short name for the same program.
+.Pp
+The configuration is a text file, described in
+.Xr mvibes.conf 5 ,
+that can just as well be changed with any editor.
+.Xr mvibesd 8
+notices the change in either case.
+.Pp
+The option is as follows:
+.Bl -tag -width Ds
+.It Fl f Ar file
+Use
+.Ar file
+instead of
+.Pa ~/.config/mvibes/mvibes.conf .
+It goes before the command and does not affect
+.Xr mvibesd 8 .
+.El
+.Pp
+A
+.Ar setting
+is named as in the file, for example
+.Cm scroll-pixels
+or
+.Cm button 4 .
+.Pp
+The commands are as follows:
+.Bl -tag -width Ds
+.It Cm check
+Print every error in the file, with its line number.
+Print nothing if the file is valid.
+.It Cm get Op Ar setting
+Print
+.Ar setting
+as it is written in the file, without comments.
+If it is not in the file, print nothing and exit with status 1.
+With
+.Cm button
+alone, print all buttons.
+Without
+.Ar setting ,
+print everything that is set.
+.It Cm set Ar setting value
+Change
+.Ar setting
+to
+.Ar value ,
+or add it at the end of the file if it is not there.
+The rest of the file, comments included, stays as it is.
+The file is created if it does not exist.
+.It Cm unset Ar setting
+Remove the line of
+.Ar setting
+from the file, comment included.
+.It Cm edit
+Open the file in an editor.
+If there is no file yet, create it from a sample configuration first.
+When the editor exits, print the errors in the file, if any, and offer
+to edit it again.
+.Pp
+Some editors with a window return before the file is closed, and errors
+are then not noticed here.
+Give them their option to wait, as in
+.Ql code --wait ,
+or use
+.Cm check
+afterwards.
+.It Cm status
+Print whether
+.Xr mvibesd 8
+is running, whether it has the permission it needs and whether it is
+using the file as it is on disk.
+Also warn about each button in the file that macOS uses for a shortcut
+of its own, since both would act on it.
+.El
+.Pp
+.Cm set
+and
+.Cm unset
+refuse to touch a file that has errors.
+If the file is a symbolic link, the file it points to is changed and
+the link stays.
+.Sh ENVIRONMENT
+.Bl -tag -width VISUAL
+.It Ev VISUAL
+The editor for
+.Cm edit .
+It may contain arguments, as in
+.Ql code --wait .
+.It Ev EDITOR
+Used if
+.Ev VISUAL
+is not set.
+If neither is,
+.Xr vi 1
+is used.
+.El
+.Sh FILES
+.Bl -tag -width Ds
+.It Pa ~/.config/mvibes/mvibes.conf
+The configuration file.
+.El
+.Sh EXIT STATUS
+.Bl -tag -width Ds
+.It 0
+Success.
+.It 1
+An error occurred, the file has errors, the setting given to
+.Cm get
+is not in the file, or
+.Cm status
+found that
+.Xr mvibesd 8
+is not running.
+.It 2
+The command line was wrong.
+.El
+.Sh EXAMPLES
+Start from the sample configuration:
+.Pp
+.Dl $ mvibesctl edit
+.Pp
+Scroll 80 pixels per wheel notch:
+.Pp
+.Dl $ mvibesctl set scroll-pixels 80
+.Pp
+Close a window or tab with button 4.
+The shell gives a meaning to some characters, such as
+.Ql \&[ ,
+so it is a good habit to quote shortcuts:
+.Pp
+.Dl $ mvibesctl set button 4 key 'cmd+w'
+.Pp
+Give button 4 back to macOS:
+.Pp
+.Dl $ mvibesctl unset button 4
+.Sh SEE ALSO
+.Xr mvibes.conf 5 ,
+.Xr mvibesd 8

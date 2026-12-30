@@ -1,0 +1,156 @@
+.Dd December 29, 2026
+.Dt MVIBES.CONF 5
+.Os
+.Sh NAME
+.Nm mvibes.conf
+.Nd mouse settings for mvibesd
+.Sh DESCRIPTION
+.Nm
+tells
+.Xr mvibesd 8
+how mice should scroll and what their buttons do.
+The settings apply to every mouse.
+.Pp
+The file has one setting per line: its name, blanks, and its value.
+Blank lines are ignored.
+A
+.Ql #
+at the start of a line or after a blank begins a comment.
+Names and values are in lower case.
+Each setting may appear only once.
+A setting that is left out keeps the macOS behaviour, so an empty file
+changes nothing.
+.Pp
+.Xr mvibesd 8
+notices a change to the file within about a second.
+If the file has errors, it keeps using the last valid configuration;
+.Ql mvibesctl check
+prints the errors.
+.Ss Scrolling
+.Bl -tag -width Ds
+.It Cm scroll-direction Cm natural | traditional
+With
+.Cm natural ,
+the content follows the finger on the wheel, as on a trackpad.
+With
+.Cm traditional ,
+turning the wheel towards you moves down the page.
+If left out, the direction set in System Settings applies.
+.It Cm scroll-smooth Cm yes | no
+With
+.Cm yes ,
+each notch of the wheel is a short animation instead of a jump.
+If left out, the same as
+.Cm no .
+.It Cm scroll-pixels Ar number
+Scroll this many pixels for each notch of the wheel, from 1 to 1000,
+however fast it turns.
+If left out, macOS decides the distance, which grows with the speed of
+the wheel.
+.El
+.Pp
+Scrolling on a trackpad is never changed.
+Neither is scrolling with the command, shift, control or option key
+held, which macOS and applications use for other things, such as
+horizontal scrolling and zoom.
+.Ss Buttons
+.Bl -tag -width Ds
+.It Cm button Ar number action
+Do
+.Ar action
+when the button is pressed.
+Buttons are numbered from 1 to 32:
+.Pp
+.Bl -tag -width "4, 5" -compact
+.It 1
+left
+.It 2
+right
+.It 3
+middle
+.It 4, 5
+side buttons, usually back and forward
+.El
+.Pp
+Button 1 cannot be changed.
+A button that is left out works as usual.
+.El
+.Pp
+The actions are:
+.Bl -tag -width Ds
+.It Cm back
+Go back.
+In Safari and Finder, which ignore the side buttons, this sends the
+shortcut
+.Ql cmd+[ .
+In every other application it acts as button 4.
+.It Cm forward
+Go forward.
+Sends
+.Ql cmd+]\&
+in Safari and Finder and acts as button 5 elsewhere.
+.It Cm key Ar shortcut
+Press a keyboard shortcut.
+.It Cm button Ar number
+Act as another button, from 1 to 32.
+.It Cm none
+Do nothing.
+.El
+.Ss Shortcuts
+A shortcut is a key with any number of modifiers before it, joined by
+.Ql +
+without blanks, such as
+.Ql cmd+shift+t
+or
+.Ql f5 .
+The modifiers are
+.Cm cmd , shift , ctrl
+and
+.Cm option .
+.Pp
+The key is either a single character or one of these names:
+.Bd -ragged -offset indent
+.Cm return , tab , space , delete , escape ,
+.Cm home , end , pageup , pagedown ,
+.Cm left , right , up , down ,
+.Cm f1
+to
+.Cm f12
+.Ed
+.Pp
+.Cm delete
+is the key that erases backwards.
+A character stands for the key that types it in the current keyboard
+layout.
+A capital letter is the same as the small one; add
+.Cm shift
+if it is wanted.
+The characters
+.Ql +
+and
+.Ql #
+can be used too, as in
+.Ql cmd++
+and
+.Ql cmd+# ,
+but a
+.Ql #
+without a modifier begins a comment.
+.Sh FILES
+.Bl -tag -width Ds
+.It Pa ~/.config/mvibes/mvibes.conf
+.El
+.Sh EXAMPLES
+.Bd -literal
+# Scroll as on Windows.
+scroll-direction  traditional
+scroll-smooth     yes
+scroll-pixels     100
+
+button 3  key cmd+w     # close the tab
+button 4  back
+button 5  forward
+.Ed
+.Sh SEE ALSO
+.Xr mvibesctl 1 ,
+.Xr mvibesd 8

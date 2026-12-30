@@ -1,0 +1,96 @@
+.Dd December 29, 2026
+.Dt MVIBESD 8
+.Os
+.Sh NAME
+.Nm mvibesd
+.Nd apply mouse settings
+.Sh SYNOPSIS
+.Nm
+.Op Fl v
+.Op Fl f Ar file
+.Sh DESCRIPTION
+.Nm
+changes how the wheel and the buttons of every connected mouse behave,
+as described in
+.Xr mvibes.conf 5 .
+It never touches the trackpad, the movement of the pointer or the left
+button.
+.Pp
+It looks at the configuration file once a second and applies any change.
+A missing file is the same as an empty one: nothing changes.
+If the file has errors,
+.Nm
+reports them and keeps the last valid configuration.
+.Pp
+.Nm
+runs in the foreground, writes errors to standard error and prints
+nothing when all is well.
+Only one can run at a time for each user.
+.Pp
+The options are as follows:
+.Bl -tag -width "-f file"
+.It Fl f Ar file
+Read
+.Ar file
+instead of the default configuration file.
+.It Fl h
+Print a short help and exit.
+.It Fl v
+Print each mouse wheel and button event to standard error, for example
+.Ql button 4 down
+or
+.Ql scroll -1 .
+Use it to find the number of a button.
+The left button and the trackpad are not shown.
+.El
+.Ss Permission
+macOS lets a program change mouse events only with the Accessibility
+permission.
+Without it,
+.Nm
+asks once, waits, and starts working as soon as it is granted in
+System Settings, Privacy & Security, Accessibility.
+If
+.Nm
+was started from a terminal, the permission belongs to the terminal
+application.
+.Ss Stopping
+To stop
+.Nm
+and return the mouse to normal:
+.Pp
+.Dl $ pkill mvibesd
+.Pp
+It exits within about a second.
+Nothing has to be restored, because no system setting was changed.
+Withdrawing the permission also returns the mouse to normal, while
+.Nm
+keeps running and waits.
+.Sh FILES
+.Bl -tag -width Ds
+.It Pa ~/.config/mvibes/mvibes.conf
+Default configuration file.
+.It Pa ~/Library/Application Support/mvibes/mvibesd.sock
+Socket on which
+.Xr mvibesctl 1
+asks for the status.
+.El
+.Sh EXIT STATUS
+.Nm
+exits 0 when stopped by
+.Dv SIGTERM
+or
+.Dv SIGINT ,
+1 if it cannot start, and 2 on bad usage.
+.Sh SEE ALSO
+.Xr mvibesctl 1 ,
+.Xr mvibes.conf 5
+.Sh BUGS
+A button that acts as another one clicks but does not drag, because
+.Nm
+does not follow the movement of the pointer.
+.Pp
+If macOS switches
+.Nm
+off for answering too slowly, the mouse behaves as without it for up to
+a second.

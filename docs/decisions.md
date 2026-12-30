@@ -299,3 +299,18 @@ and the user saw an empty file. A copy protects little here: mvibesd
 keeps the last valid config when the file has errors. The price is
 that a mistake can be saved, and that `edit` creates the file from the
 sample even if the user then changes nothing.
+
+## 2026-12-29: Installed by a script, started by launchd
+
+install.sh puts the programs in ~/.local and a LaunchAgent in
+~/Library/LaunchAgents; uninstall.sh removes all of it, the config only
+with `-c`. Why: no root needed, and simpler than Homebrew while there
+is one user and no public repository. launchd restarts mvibesd after a
+crash but not after a clean exit, so `pkill mvibesd` stays the way out.
+
+## 2026-12-29: install.sh signs with a certificate called mvibes
+
+If the keychain has one, install.sh signs mvibesd with it, so that the
+permission survives upgrades; otherwise it says what that costs. The
+script never creates certificates. The user creates the certificate and
+runs the script.

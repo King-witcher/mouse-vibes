@@ -7,12 +7,24 @@ notch, and buttons that go back and forward in every application.
 `mvibesd` applies a plain text file to every mouse; `mvibesctl` helps
 to edit that file. The trackpad is never touched.
 
-    cargo build --release
-    target/release/mvibesctl edit
-    target/release/mvibesd
+Requires macOS 27 and a Rust toolchain. To install for the current
+user, without root, and start `mvibesd` now and at every login:
 
-Stop `mvibesd` with ctrl+C and the mouse is back to normal. It needs
-the Accessibility permission. Requires macOS 27.
+    ./install.sh
 
-The manual is in `man/`: `man man/mvibesctl.1`, `man man/mvibesd.8` and
-`man man/mvibes.conf.5`.
+macOS asks for the Accessibility permission. It is tied to the
+signature of the program, so it is lost with each new build unless the
+keychain holds a code signing certificate called `mvibes`, which
+`install.sh` then uses. A self-signed one will do.
+
+    mvibes edit         change the settings
+    mvibes status       is it running, does it have the permission
+    pkill mvibesd       back to the normal mouse
+
+`./uninstall.sh` removes everything except the settings; with `-c`,
+those too.
+
+To try it without installing, run `cargo build --release` and then
+`target/release/mvibesd`; stop it with ctrl+C.
+
+The manual is in `man/`: mvibesctl(1), mvibes.conf(5) and mvibesd(8).

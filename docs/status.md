@@ -19,6 +19,9 @@ returns the mouse to normal at once.
     src/shortcuts.rs      mouse buttons used by macOS shortcuts
     src/sys.rs            macOS calls, all unsafe code
     man/                  what the programs do, in detail
+    install.sh            build, sign, install, start through launchd
+    uninstall.sh          undo that
+    mvibesd.plist         the LaunchAgent, a template for install.sh
 
 ## Not tested yet
 
@@ -35,10 +38,13 @@ started from.
 
 ## Next
 
-1. launchd: start at login, and signing with a local certificate so
-   that the permission survives a rebuild. The user does the signing;
-   the agent only explains.
+1. Run `install.sh` for real. It and `uninstall.sh` were tried only in
+   a temporary home directory with fake launchctl, security and
+   codesign. To see: the permission under launchd, whether it survives
+   an upgrade with the `mvibes` certificate, and start at login. The
+   user creates the certificate and runs the scripts.
 2. A Homebrew formula with a `service` block, in the user's own tap.
+   Needs a public repository first; not urgent with a single user.
 3. The SwiftUI application.
 
 ## Known limits

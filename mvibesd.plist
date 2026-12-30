@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- LaunchAgent for mvibesd, see launchd.plist(5). install.sh puts in the
+     home directory, because launchd does not expand "~". -->
+<plist version="1.0">
+<dict>
+	<key>Label</key>
+	<string>mvibesd</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>@HOME@/.local/bin/mvibesd</string>
+	</array>
+	<!-- Start at login. -->
+	<key>RunAtLoad</key>
+	<true/>
+	<!-- Restart after a crash, but not after a normal exit, so that
+	     "pkill mvibesd" really stops it. -->
+	<key>KeepAlive</key>
+	<dict>
+		<key>SuccessfulExit</key>
+		<false/>
+	</dict>
+	<!-- Every wheel event waits for us: do not let macOS slow us down as
+	     it does with background work. -->
+	<key>ProcessType</key>
+	<string>Interactive</string>
+	<key>StandardErrorPath</key>
+	<string>@HOME@/Library/Logs/mvibesd.log</string>
+</dict>
+</plist>

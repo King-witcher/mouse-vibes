@@ -54,6 +54,18 @@ If
 .Nm
 was started from a terminal, the permission belongs to the terminal
 application.
+If launchd started it, the permission belongs to
+.Nm
+itself and to its signature: a new build that is not signed with the
+same certificate needs a new permission.
+.Ss Starting at login
+.Pa install.sh ,
+in the source directory, installs a LaunchAgent that starts
+.Nm
+at login and again after a crash.
+After it was stopped by hand, this starts it again:
+.Pp
+.Dl $ launchctl kickstart gui/$(id -u)/mvibesd
 .Ss Stopping
 To stop
 .Nm
@@ -70,6 +82,13 @@ keeps running and waits.
 .Bl -tag -width Ds
 .It Pa ~/.config/mvibes/mvibes.conf
 Default configuration file.
+.It Pa ~/Library/LaunchAgents/mvibesd.plist
+Tells launchd to start
+.Nm .
+.It Pa ~/Library/Logs/mvibesd.log
+What
+.Nm
+prints when launchd started it.
 .It Pa ~/Library/Application Support/mvibes/mvibesd.sock
 Socket on which
 .Xr mvibesctl 1

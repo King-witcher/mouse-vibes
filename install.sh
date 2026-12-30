@@ -1,0 +1,59 @@
+#!/bin/sh
+#
+# Build mvibes, install it for the current user and start mvibesd, now
+# and at every login. Run it again to upgrade. Needs no root.
+# uninstall.sh undoes it.
+
+set -eu
+cd "$(dirname "$0")"
+
+bin=$HOME/.local/bin
+man=$HOME/.local/share/man
+conf=$HOME/.config/mvibes/mvibes.conf
+agent=$HOME/Library/LaunchAgents/mvibesd.plist
+domain=gui/$(id -u)
+
+cargo build --release --locked
+
+# macOS ties the Accessibility permission to the signature. Without a
+# certificate of our own, every build looks like a new program.
+if security find-identity -p codesigning | grep -q '"mvibes"'; then
+	codesign --force --sign mvibes --identifier mvibesd target/release/mvibesd
+else
+	echo "install.sh: no code signing certificate called \"mvibes\":" \
+	    "after each upgrade you will have to grant the permission again" >&2
+fi
+
+# Stop the old version. launchd needs a moment to forget it.
+launchctl bootout "$domain/mvibesd" 2>/dev/null || true
+tries=0
+while pgrep -qxU "$(id -u)" mvibesd ||
+    launchctl print "$domain/mvibesd" >/dev/null 2>&1; do
+	tries=$((tries + 1))
+	if [ $tries -gt 5 ]; then
+		echo "install.sh: mvibesd is still running; stop it and try again" >&2
+		exit 1
+	fi
+	sleep 1
+done
+
+mkdir -p "$bin" "$man/man1" "$man/man5" "$man/man8" \
+    "$(dirname "$conf")" "$(dirname "$agent")" "$HOME/Library/Logs"
+install -m 755 target/release/mvibesd target/release/mvibesctl "$bin"
+ln -sf mvibesctl "$bin/mvibes"
+install -m 644 man/mvibesctl.1 "$man/man1"
+ln -sf mvibesctl.1 "$man/man1/mvibes.1"
+install -m 644 man/mvibes.conf.5 "$man/man5"
+install -m 644 man/mvibesd.8 "$man/man8"
+[ -e "$conf" ] || install -m 644 mvibes.conf.sample "$conf"
+sed "s|@HOME@|$HOME|" mvibesd.plist > "$agent"
+
+launchctl bootstrap "$domain" "$agent"
+
+echo "mvibes is installed and mvibesd was started."
+echo "If macOS asks, allow mvibesd in Privacy & Security, Accessibility."
+echo "Then check with: $bin/mvibes status"
+case :$PATH: in
+*:"$bin":*) ;;
+*)	echo "Add $bin to PATH to run mvibes without its full path." ;;
+esac

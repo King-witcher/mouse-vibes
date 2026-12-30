@@ -22,7 +22,9 @@ permission is then that of the terminal, and needs no certificate.
 
     mvibes edit         change the settings
     mvibes status       is it running, does it have the permission
-    pkill mvibesd       back to the normal mouse
+    pkill mvibesd       back to the normal mouse, until the next login
+    mvibes enable       start mvibesd, now and at every login
+    mvibes disable      stop it, and no longer start it at login
 
 `./uninstall.sh` removes everything except the settings; with `-c`,
 those too.

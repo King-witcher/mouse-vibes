@@ -1,4 +1,4 @@
-.Dd December 29, 2026
+.Dd December 30, 2026
 .Dt MVIBESD 8
 .Os
 .Sh NAME
@@ -60,22 +60,32 @@ If launchd started it, the permission belongs to
 .Nm
 itself and to its signature: a new build that is not signed with the
 same certificate needs a new permission.
+.Pp
+System Settings does not show this: the old permission stays in the list,
+switched on, but has no effect, and
+.Ql mvibesctl status
+says that the permission is missing.
+Remove
+.Nm
+from the list, run
+.Ql mvibesctl enable ,
+and allow it again.
+Switching it off and on may not be enough.
 .Ss Starting at login
+This starts
+.Nm
+now, at every login and again after a crash:
+.Pp
+.Dl $ mvibesctl enable
+.Pp
 .Pa install.sh ,
-in the source directory, installs a LaunchAgent that starts
+in the source directory, does it too, unless it is given
+.Fl m .
+The same command starts
 .Nm
-at login and again after a crash.
-After it was stopped by hand, this starts it again:
-.Pp
-.Dl $ launchctl kickstart gui/$(id -u)/mvibesd
-.Pp
-With
-.Fl m ,
-.Pa install.sh
-installs no LaunchAgent and removes the one of an earlier install, so
-that
-.Nm
-runs only when started by hand.
+again after it was stopped as described below.
+To undo it, use
+.Ql mvibesctl disable .
 .Ss Stopping
 To stop
 .Nm
@@ -83,7 +93,8 @@ and return the mouse to normal:
 .Pp
 .Dl $ pkill mvibesd
 .Pp
-It exits within about a second.
+It exits within about a second, and stays away until the next login if
+it was enabled.
 Nothing has to be restored, because no system setting was changed.
 Withdrawing the permission also returns the mouse to normal, while
 .Nm

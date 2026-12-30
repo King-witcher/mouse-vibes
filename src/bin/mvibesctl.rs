@@ -1,5 +1,5 @@
-// mvibesctl: check, read and change the mvibes configuration, and ask
-// mvibesd how it is doing. See mvibesctl(1).
+// mvibesctl: check, read and change the mvibes configuration, ask mvibesd
+// how it is doing, and have it start at login. See mvibesctl(1).
 
 use std::env;
 use std::fs;
@@ -8,7 +8,7 @@ use std::path::{Path, PathBuf};
 use std::process::{self, Command, ExitCode};
 
 use clap::{CommandFactory, Parser, Subcommand};
-use mvibes::{config, edit, shortcuts, status, usage};
+use mvibes::{agent, config, edit, shortcuts, status, usage};
 
 /// A reminder at the end of the help. The manual has the details.
 const SETTINGS: &str = "\
@@ -56,6 +56,10 @@ enum Action {
     Edit,
     /// Show the state of mvibesd
     Status,
+    /// Start mvibesd now and at every login
+    Enable,
+    /// Stop mvibesd and no longer start it at login
+    Disable,
 }
 
 fn main() -> ExitCode {
@@ -74,6 +78,8 @@ fn main() -> ExitCode {
         Action::Unset { setting } => unset(&path, &setting),
         Action::Edit => edit_file(&path),
         Action::Status => show_status(&path),
+        Action::Enable => agent::enable().map(|()| ExitCode::SUCCESS),
+        Action::Disable => agent::disable().map(|()| ExitCode::SUCCESS),
     };
     result.unwrap_or_else(|message| {
         complain(&message);
@@ -182,7 +188,19 @@ fn edit_file(path: &Path) -> Result<ExitCode, String> {
 fn show_status(path: &Path) -> Result<ExitCode, String> {
     let report = status::query()?;
     let running = report.is_some();
-    print(&report.unwrap_or("mvibesd: not running\n".to_string()))?;
+    let report = report.unwrap_or("mvibesd: not running\n".to_string());
+    print(&report)?;
+    if report.lines().any(|line| line == status::NO_PERMISSION) {
+        complain(
+            "allow mvibesd, or the application it was started from, in \
+             System Settings, Privacy & Security, Accessibility",
+        );
+        // The switch there stays on after an upgrade, without effect.
+        complain(
+            "if it is allowed there already, remove it from the list, run \
+             \"mvibesctl enable\" and allow it again",
+        );
+    }
 
     // An invalid file is for mvibesd and the check command to report.
     let text = read(path)?.unwrap_or_default();

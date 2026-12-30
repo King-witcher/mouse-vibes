@@ -1,5 +1,6 @@
 // Code shared by mvibesctl and mvibesd.
 
+pub mod agent;
 pub mod buttons;
 pub mod config;
 pub mod edit;

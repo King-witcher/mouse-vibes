@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<!-- LaunchAgent for mvibesd, see launchd.plist(5). install.sh puts in the
-     home directory, because launchd does not expand "~". -->
+<!-- LaunchAgent for mvibesd, see launchd.plist(5). "mvibesctl enable"
+     fills in the paths, because launchd does not expand "~". -->
 <plist version="1.0">
 <dict>
 	<key>Label</key>
 	<string>mvibesd</string>
 	<key>ProgramArguments</key>
 	<array>
-		<string>@HOME@/.local/bin/mvibesd</string>
+		<string>@PROGRAM@</string>
 	</array>
 	<!-- Start at login. -->
 	<key>RunAtLoad</key>
@@ -25,6 +25,6 @@
 	<key>ProcessType</key>
 	<string>Interactive</string>
 	<key>StandardErrorPath</key>
-	<string>@HOME@/Library/Logs/mvibesd.log</string>
+	<string>@LOG@</string>
 </dict>
 </plist>

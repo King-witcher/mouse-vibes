@@ -27,7 +27,6 @@ bin=$HOME/.local/bin
 man=$HOME/.local/share/man
 zsh=$HOME/.local/share/zsh/site-functions
 conf=$HOME/.config/mvibes/mvibes.conf
-agent=$HOME/Library/LaunchAgents/mvibesd.plist
 domain=gui/$(id -u)
 
 # The user may have told cargo to build elsewhere; we install from here.
@@ -42,7 +41,8 @@ elif security find-identity -p codesigning | grep -q '"mvibes"'; then
 	codesign --force --sign mvibes --identifier mvibesd target/release/mvibesd
 else
 	echo "install.sh: no code signing certificate called \"mvibes\":" \
-	    "after each upgrade you will have to grant the permission again" >&2
+	    "after each upgrade you will have to remove the permission and" \
+	    "grant it again" >&2
 fi
 
 # Stop the old version. launchd needs a moment to forget it.
@@ -72,17 +72,19 @@ install -m 644 zsh/_mvibesctl "$zsh"
 
 if [ $start = manual ]; then
 	# Left by an install without -m, it would start mvibesd at login.
-	rm -f "$agent"
+	"$bin/mvibesctl" disable
 	echo "mvibes is installed. Start it with: $bin/mvibesd"
 	echo "If macOS asks, allow your terminal in Privacy & Security," \
 	    "Accessibility."
 else
-	mkdir -p "$(dirname "$agent")" "$HOME/Library/Logs"
-	sed "s|@HOME@|$HOME|" mvibesd.plist > "$agent"
-	launchctl bootstrap "$domain" "$agent"
+	"$bin/mvibesctl" enable
 	echo "mvibes is installed and mvibesd was started."
 	echo "If macOS asks, allow mvibesd in Privacy & Security, Accessibility."
 	echo "Then check with: $bin/mvibes status"
+	# The switch in System Settings stays on, but is for the old build.
+	echo "If the permission is missing though mvibesd is allowed there," \
+	    "remove mvibesd from the list, run \"$bin/mvibes enable\" and" \
+	    "allow it again."
 fi
 
 case :$PATH: in

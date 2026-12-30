@@ -369,3 +369,27 @@ layout; its tips are dropped. We take the text of clap apart, because
 building every message from the parts of its error would be much longer.
 A test notices if an update changes the layout. mvibesctl without a
 command still prints the whole help, which lists the commands.
+
+## 2026-12-30: mvibesctl enable and disable
+
+`enable` writes the LaunchAgent and has launchd start mvibesd; `disable`
+undoes both. install.sh uses them. Why: the launchctl commands are hard
+to remember, and going from `install.sh -m` to launchd meant installing
+again. They are in mvibesctl, because mvibesd holds the permission and
+should do as little as possible. `enable` always loads the service
+afresh, restarting a running mvibesd: one path, right in every case.
+
+Rejected: uninstalling from the program, since only the installer knows
+what it installed, and Homebrew would not expect it; and `restart`, as
+changes to the config and the permission are noticed without it. Look at
+`restart` again with a Homebrew formula, whose upgrades leave the old
+mvibesd running. That formula should have no `service` block, or there
+would be two ways to register the same program.
+
+## 2026-12-30: status tells how to grant the permission
+
+When it is missing, `mvibesctl status` explains on stderr what to do,
+the old entry that has to be removed after an upgrade included. Rejected:
+a command that asks for the permission, since `enable` restarts mvibesd,
+which then asks; and asking from `status`, which should only look, and
+would ask in the name of mvibesctl instead of mvibesd.

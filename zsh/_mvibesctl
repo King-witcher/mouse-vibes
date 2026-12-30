@@ -28,6 +28,8 @@ if [[ $state == command ]]; then
 		'unset:remove a setting'
 		'edit:edit the configuration file, then check it'
 		'status:show the state of mvibesd'
+		'enable:start mvibesd now and at every login'
+		'disable:stop mvibesd and no longer start it at login'
 	)
 	_describe command choices
 	return

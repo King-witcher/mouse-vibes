@@ -44,6 +44,7 @@ const OPTION: u32 = 0x08;
 
 unsafe extern "C" {
     fn signal(signal: c_int, handler: extern "C" fn(c_int)) -> usize;
+    fn getuid() -> u32;
 }
 
 #[link(name = "ApplicationServices", kind = "framework")]
@@ -91,6 +92,12 @@ pub fn catch_signals() {
 
 pub fn terminated() -> bool {
     TERMINATED.load(Ordering::Relaxed)
+}
+
+/// The number of the user running us.
+pub fn user_id() -> u32 {
+    // SAFETY: takes no arguments and cannot fail.
+    unsafe { getuid() }
 }
 
 /// Whether the user granted the Accessibility permission.

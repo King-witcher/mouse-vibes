@@ -12,6 +12,9 @@ use std::process;
 use std::sync::{Mutex, PoisonError};
 use std::time::Duration;
 
+/// The line of the report that says so.
+pub const NO_PERMISSION: &str = "permission: missing";
+
 /// The daemon's state, in the words shown to the user.
 #[derive(Default)]
 pub struct Report {
@@ -28,11 +31,11 @@ impl fmt::Display for Report {
         let version = env!("CARGO_PKG_VERSION");
         writeln!(f, "mvibesd: running, pid {pid}, version {version}")?;
         let permission = if self.permission {
-            "granted"
+            "permission: granted"
         } else {
-            "missing"
+            NO_PERMISSION
         };
-        writeln!(f, "permission: {permission}")?;
+        writeln!(f, "{permission}")?;
         let config = self.config.display();
         if self.config_errors.is_empty() {
             return writeln!(f, "config: {config}: ok");

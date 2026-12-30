@@ -1,4 +1,4 @@
-.Dd December 29, 2026
+.Dd December 30, 2026
 .Dt MVIBESCTL 1
 .Os
 .Sh NAME
@@ -27,6 +27,10 @@
 .Nm mvibesctl
 .Op Fl f Ar file
 .Cm status
+.Nm mvibesctl
+.Cm enable
+.Nm mvibesctl
+.Cm disable
 .Sh DESCRIPTION
 .Nm mvibesctl
 reads and changes the configuration of
@@ -109,10 +113,26 @@ afterwards.
 .It Cm status
 Print whether
 .Xr mvibesd 8
-is running and in which version, whether it has the permission it needs and whether it is
-using the file as it is on disk.
+is running and in which version, whether it has the permission it needs
+and whether it is using the file as it is on disk.
+If the permission is missing, say on standard error how to grant it.
 Also warn about each button in the file that macOS uses for a shortcut
 of its own, since both would act on it.
+.It Cm enable
+Start
+.Xr mvibesd 8
+now, at every login and again after a crash.
+This is done by launchd, with the
+.Xr mvibesd 8
+in the same directory as
+.Nm mvibesctl .
+If it was enabled before, it is restarted.
+Fails if one that was started by hand is running.
+.It Cm disable
+Stop
+.Xr mvibesd 8
+and no longer start it at login.
+One that was started by hand is left alone.
 .El
 .Pp
 .Cm set
@@ -152,6 +172,11 @@ is used.
 .Bl -tag -width Ds
 .It Pa ~/.config/mvibes/mvibes.conf
 The configuration file.
+.It Pa ~/Library/LaunchAgents/mvibesd.plist
+Written by
+.Cm enable
+and removed by
+.Cm disable .
 .It Pa ~/.local/share/zsh/site-functions/_mvibesctl
 Completion for zsh.
 .El

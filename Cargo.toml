@@ -1,0 +1,15 @@
+[package]
+name = "mvibes"
+version = "0.1.0"
+edition = "2024"
+license = "BSD-2-Clause"
+description = "Mouse configuration for macOS"
+publish = false
+
+[[bin]]
+name = "mvibesctl"
+path = "src/bin/mvibesctl.rs"
+
+[[bin]]
+name = "mvibesd"
+path = "src/bin/mvibesd.rs"

@@ -35,6 +35,12 @@ started from.
    and a double click with a button remapped to 1.
 3. Sleep and wake; unplugging the receiver.
 4. A Razer mouse; a wheel that spins freely (Logitech MX).
+5. Scrolling without `scroll-pixels` (system acceleration) at the new
+   40 pixels per line; it was 10, which was far too slow. Build and
+   restart mvibesd, `mvibesctl unset scroll-pixels`, keep
+   `scroll-smooth yes`, and turn the wheel slowly and fast in Chrome,
+   Safari and Finder. Compare with mvibesd stopped. If it feels wrong,
+   tune `LINE` in src/scroll.rs.
 
 ## Next
 

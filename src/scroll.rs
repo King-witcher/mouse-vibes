@@ -10,6 +10,9 @@ use crate::sys::{self, Wheel};
 const FRAME: Duration = Duration::from_millis(8);
 /// Seconds in which the distance left shrinks to 37%. Tuned by feel.
 const TAU: f64 = 0.030;
+/// Pixels for a line when macOS decides the distance. Our events count in
+/// pixels, so we choose what each application would otherwise choose.
+const LINE: f64 = 40.0;
 
 /// Signed pixels to scroll instead of what macOS would do, or None to
 /// leave the event alone.
@@ -19,25 +22,20 @@ pub fn distance(wheel: &Wheel, config: &Config) -> Option<i32> {
     if wheel.modifier || wheel.horizontal {
         return None;
     }
-    // A slow notch may be less than a line; the pixels still have a sign.
-    let sign = match wheel.lines.signum() {
-        0 => wheel.pixels.signum(),
-        sign => sign,
-    };
-    if sign == 0 {
+    if wheel.exact_lines == 0.0 {
         return None;
     }
     let pixels = match config.scroll_pixels {
-        Some(n) => i64::from(n),
-        None => wheel.pixels.saturating_abs().max(1),
+        Some(n) => f64::from(n),
+        None => (wheel.exact_lines.abs() * LINE).round().max(1.0),
     };
     let flip = match config.scroll_direction {
         Some(Direction::Natural) => !wheel.natural,
         Some(Direction::Traditional) => wheel.natural,
         None => false,
     };
-    let signed = if flip { -sign * pixels } else { sign * pixels };
-    i32::try_from(signed).ok()
+    let signed = pixels.copysign(wheel.exact_lines);
+    Some(if flip { -signed } else { signed } as i32)
 }
 
 /// A distance played out over time: fast at first, then easing out.
@@ -171,10 +169,31 @@ mod tests {
             };
             let wheel = Wheel {
                 lines: 3,
-                pixels: 30,
+                exact_lines: 3.0,
                 horizontal: false,
                 modifier: false,
                 natural,
+            };
+            assert_eq!(distance(&wheel, &config), Some(expected));
+        }
+    }
+
+    // Without scroll-pixels the distance once came out as 10 pixels per
+    // line, far less than applications scroll by themselves.
+    #[test]
+    fn system_distance_keeps_its_size_and_fraction() {
+        let config = Config {
+            scroll_smooth: true,
+            ..Config::default()
+        };
+        // The odd fraction is 0.1 as macOS stores it, in 1/65536 steps.
+        for (exact_lines, expected) in [(0.100_006, 4), (1.0, 40), (-7.5, -300)] {
+            let wheel = Wheel {
+                lines: exact_lines as i64,
+                exact_lines,
+                horizontal: false,
+                modifier: false,
+                natural: false,
             };
             assert_eq!(distance(&wheel, &config), Some(expected));
         }

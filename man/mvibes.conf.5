@@ -46,7 +46,13 @@ If left out, the same as
 Scroll this many pixels for each notch of the wheel, from 1 to 1000,
 however fast it turns.
 If left out, macOS decides the distance, which grows with the speed of
-the wheel.
+the wheel (scroll acceleration).
+It counts in lines; if
+.Cm scroll-direction
+or
+.Cm scroll-smooth
+is set, a line is 40 pixels in every application, and otherwise each
+application decides.
 .El
 .Pp
 Scrolling on a trackpad is never changed.

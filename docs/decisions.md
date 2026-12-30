@@ -322,3 +322,14 @@ the permission then belongs to the terminal, and it removes the
 LaunchAgent of an earlier install, which would start mvibesd at login.
 Rejected: a second install script, which would repeat most of the
 first. uninstall.sh serves both.
+
+## 2026-12-29: A line is 40 pixels when macOS decides the distance
+
+Without `scroll-pixels`, but with smoothing or a direction set, the
+distance is the lines macOS reports, fraction included, times 40. Why:
+we replace the event with one in pixels, and used the event's own pixel
+value, 10 per line. Applications take a pixel event literally but choose
+their own size for a line, so the wheel became much slower than without
+mvibesd. 40 is what we believe Chrome uses; it is to be tuned by feel.
+Rejected: passing the event through, which cannot be animated, and a
+`scroll-acceleration` setting, which could contradict `scroll-pixels`.

@@ -154,8 +154,10 @@ pub enum Input<'a> {
 
 /// One event of a notched wheel. Never comes from a trackpad.
 pub struct Wheel {
+    /// Whole lines, for the log.
     pub lines: i64,
-    pub pixels: i64,
+    /// The same with its fraction: a slow notch may be less than a line.
+    pub exact_lines: f64,
     pub horizontal: bool,
     /// Cmd, shift, ctrl or option is held.
     pub modifier: bool,
@@ -286,7 +288,10 @@ fn read_wheel(event: &CGEvent) -> Option<Wheel> {
         | CGEventFlags::MaskAlternate;
     Some(Wheel {
         lines: field(event, CGEventField::ScrollWheelEventDeltaAxis1),
-        pixels: field(event, CGEventField::ScrollWheelEventPointDeltaAxis1),
+        exact_lines: CGEvent::double_value_field(
+            Some(event),
+            CGEventField::ScrollWheelEventFixedPtDeltaAxis1,
+        ),
         horizontal: field(event, CGEventField::ScrollWheelEventDeltaAxis2) != 0
             || field(event, CGEventField::ScrollWheelEventPointDeltaAxis2) != 0,
         modifier: CGEvent::flags(Some(event)).intersects(modifiers),

@@ -17,6 +17,9 @@ signature of the program, so it is lost with each new build unless the
 keychain holds a code signing certificate called `mvibes`, which
 `install.sh` then uses. A self-signed one will do.
 
+To start `mvibesd` by hand instead, install with `./install.sh -m`. The
+permission is then that of the terminal, and needs no certificate.
+
     mvibes edit         change the settings
     mvibes status       is it running, does it have the permission
     pkill mvibesd       back to the normal mouse

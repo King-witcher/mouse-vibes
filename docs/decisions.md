@@ -314,3 +314,11 @@ If the keychain has one, install.sh signs mvibesd with it, so that the
 permission survives upgrades; otherwise it says what that costs. The
 script never creates certificates. The user creates the certificate and
 runs the script.
+
+## 2026-12-29: install.sh -m installs without launchd
+
+For starting mvibesd by hand from a terminal. It does not sign, because
+the permission then belongs to the terminal, and it removes the
+LaunchAgent of an earlier install, which would start mvibesd at login.
+Rejected: a second install script, which would repeat most of the
+first. uninstall.sh serves both.

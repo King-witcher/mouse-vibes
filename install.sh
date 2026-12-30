@@ -2,9 +2,20 @@
 #
 # Build mvibes, install it for the current user and start mvibesd, now
 # and at every login. Run it again to upgrade. Needs no root.
+# With -m it only installs, and the user starts mvibesd by hand.
 # uninstall.sh undoes it.
 
 set -eu
+
+start=launchd
+while getopts m option; do
+	case $option in
+	m)	start=manual ;;
+	*)	echo "usage: install.sh [-m]" >&2
+		exit 2 ;;
+	esac
+done
+
 cd "$(dirname "$0")"
 
 bin=$HOME/.local/bin
@@ -16,8 +27,11 @@ domain=gui/$(id -u)
 cargo build --release --locked
 
 # macOS ties the Accessibility permission to the signature. Without a
-# certificate of our own, every build looks like a new program.
-if security find-identity -p codesigning | grep -q '"mvibes"'; then
+# certificate of our own, every build looks like a new program. Started
+# by hand, mvibesd uses the permission of the terminal instead.
+if [ $start = manual ]; then
+	:
+elif security find-identity -p codesigning | grep -q '"mvibes"'; then
 	codesign --force --sign mvibes --identifier mvibesd target/release/mvibesd
 else
 	echo "install.sh: no code signing certificate called \"mvibes\":" \
@@ -38,7 +52,7 @@ while pgrep -qxU "$(id -u)" mvibesd ||
 done
 
 mkdir -p "$bin" "$man/man1" "$man/man5" "$man/man8" \
-    "$(dirname "$conf")" "$(dirname "$agent")" "$HOME/Library/Logs"
+    "$(dirname "$conf")"
 install -m 755 target/release/mvibesd target/release/mvibesctl "$bin"
 ln -sf mvibesctl "$bin/mvibes"
 install -m 644 man/mvibesctl.1 "$man/man1"
@@ -46,13 +60,22 @@ ln -sf mvibesctl.1 "$man/man1/mvibes.1"
 install -m 644 man/mvibes.conf.5 "$man/man5"
 install -m 644 man/mvibesd.8 "$man/man8"
 [ -e "$conf" ] || install -m 644 mvibes.conf.sample "$conf"
-sed "s|@HOME@|$HOME|" mvibesd.plist > "$agent"
 
-launchctl bootstrap "$domain" "$agent"
+if [ $start = manual ]; then
+	# Left by an install without -m, it would start mvibesd at login.
+	rm -f "$agent"
+	echo "mvibes is installed. Start it with: $bin/mvibesd"
+	echo "If macOS asks, allow your terminal in Privacy & Security," \
+	    "Accessibility."
+else
+	mkdir -p "$(dirname "$agent")" "$HOME/Library/Logs"
+	sed "s|@HOME@|$HOME|" mvibesd.plist > "$agent"
+	launchctl bootstrap "$domain" "$agent"
+	echo "mvibes is installed and mvibesd was started."
+	echo "If macOS asks, allow mvibesd in Privacy & Security, Accessibility."
+	echo "Then check with: $bin/mvibes status"
+fi
 
-echo "mvibes is installed and mvibesd was started."
-echo "If macOS asks, allow mvibesd in Privacy & Security, Accessibility."
-echo "Then check with: $bin/mvibes status"
 case :$PATH: in
 *:"$bin":*) ;;
 *)	echo "Add $bin to PATH to run mvibes without its full path." ;;

@@ -42,7 +42,9 @@ started from.
    a temporary home directory with fake launchctl, security and
    codesign. To see: the permission under launchd, whether it survives
    an upgrade with the `mvibes` certificate, and start at login. The
-   user creates the certificate and runs the scripts.
+   user creates the certificate and runs the scripts. For now the user
+   prefers `install.sh -m`, which starts nothing and needs no
+   certificate; it too was tried only in a temporary home directory.
 2. A Homebrew formula with a `service` block, in the user's own tap.
    Needs a public repository first; not urgent with a single user.
 3. The SwiftUI application.

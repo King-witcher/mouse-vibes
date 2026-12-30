@@ -66,6 +66,14 @@ at login and again after a crash.
 After it was stopped by hand, this starts it again:
 .Pp
 .Dl $ launchctl kickstart gui/$(id -u)/mvibesd
+.Pp
+With
+.Fl m ,
+.Pa install.sh
+installs no LaunchAgent and removes the one of an earlier install, so
+that
+.Nm
+runs only when started by hand.
 .Ss Stopping
 To stop
 .Nm
